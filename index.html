@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blazon — Premium Game ID Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14102A;
+    --bg-2: #1B1638;
+    --card: #201A42;
+    --line: #332B5C;
+    --text: #ECE9FA;
+    --text-dim: #A79FD1;
+    --ember: #FF6B35;
+    --ember-dim: #A34320;
+    --cyan: #4CC9F0;
+    --gold: #FFC145;
+    --purple: #8B5CF6;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Rajdhani', sans-serif; font-weight:700; letter-spacing:0.02em;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  /* ambient background texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,107,53,0.12), transparent 40%),
+      radial-gradient(circle at 85% 10%, rgba(76,201,240,0.10), transparent 35%),
+      radial-gradient(circle at 50% 90%, rgba(139,92,246,0.10), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(20,16,42,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-size:22px; font-weight:700; letter-spacing:0.03em;
+  }
+  .logo-mark{
+    width:32px; height:32px; border-radius:8px;
+    background:linear-gradient(135deg, var(--ember), var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rajdhani', sans-serif; font-weight:700; color:#1B1638; font-size:18px;
+    box-shadow:0 0 18px rgba(255,107,53,0.5);
+  }
+  .nav-links{display:flex; gap:32px; font-size:15px; font-weight:500; color:var(--text-dim);}
+  .nav-links a:hover{color:var(--text);}
+  .nav-cta{
+    background:var(--ember); color:#1B1638; font-weight:600;
+    padding:10px 20px; border-radius:8px; font-size:14px;
+    box-shadow:0 4px 14px rgba(255,107,53,0.3);
+    border:none; cursor:pointer; font-family:inherit;
+  }
+  .nav-cta:hover{background:#ff7d4d;}
+  .menu-btn{display:none; background:none; border:none; color:var(--text); font-size:24px; cursor:pointer;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative; z-index:1;
+    padding:72px 24px 40px;
+  }
+  .hero-inner{
+    max-width:1180px; margin:0 auto;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
+    color:var(--cyan); background:rgba(76,201,240,0.1);
+    border:1px solid rgba(76,201,240,0.3); padding:6px 12px; border-radius:100px;
+    margin-bottom:20px;
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan);}
+  .hero h1{
+    font-size:52px; line-height:1.05; margin-bottom:20px;
+  }
+  .hero h1 span{
+    background:linear-gradient(90deg, var(--ember), var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{color:var(--text-dim); font-size:17px; max-width:480px; margin-bottom:28px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--ember); color:#1B1638; font-weight:600; font-size:15px;
+    padding:14px 26px; border-radius:10px; border:none; cursor:pointer; font-family:inherit;
+    box-shadow:0 6px 20px rgba(255,107,53,0.35);
+  }
+  .btn-primary:hover{background:#ff7d4d;}
+  .btn-ghost{
+    background:transparent; color:var(--text); font-weight:600; font-size:15px;
+    padding:14px 26px; border-radius:10px; border:1px solid var(--line); cursor:pointer; font-family:inherit;
+  }
+  .btn-ghost:hover{border-color:var(--text-dim);}
+  .stat-row{display:flex; gap:28px; margin-top:36px;}
+  .stat-row div{}
+  .stat-row .num{font-family:'JetBrains Mono', monospace; font-size:24px; font-weight:600; color:var(--gold);}
+  .stat-row .lbl{font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em;}
+
+  /* featured player-card in hero */
+  .feature-card{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:18px; padding:22px; overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+    animation:float 5s ease-in-out infinite;
+  }
+  @keyframes float{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+  .feature-card::before{
+    content:""; position:absolute; top:-40%; right:-30%; width:220px; height:220px;
+    background:radial-gradient(circle, rgba(255,193,69,0.25), transparent 70%);
+  }
+  .fc-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; position:relative;}
+  .rarity-tag{
+    font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:600; letter-spacing:0.06em;
+    padding:5px 10px; border-radius:100px; text-transform:uppercase;
+  }
+  .rarity-legendary{background:rgba(255,193,69,0.15); color:var(--gold); border:1px solid rgba(255,193,69,0.4);}
+  .fc-id{color:var(--text-dim); font-family:'JetBrains Mono', monospace; font-size:12px;}
+  .fc-avatar{
+    width:100%; aspect-ratio:16/10; border-radius:12px; margin-bottom:16px;
+    background:linear-gradient(135deg, #2a2260, #3d2f7a);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; color:var(--text-dim);
+    border:1px solid var(--line);
+  }
+  .fc-stats{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;}
+  .fc-stat{background:var(--bg-2); border-radius:8px; padding:10px 12px; border:1px solid var(--line);}
+  .fc-stat .k{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em;}
+  .fc-stat .v{font-family:'JetBrains Mono', monospace; font-weight:600; font-size:16px; color:var(--text); margin-top:2px;}
+  .fc-price{display:flex; justify-content:space-between; align-items:center;}
+  .fc-price .amt{font-family:'Rajdhani', sans-serif; font-size:26px; font-weight:700; color:var(--gold);}
+  .fc-btn{background:var(--ember); color:#1B1638; border:none; padding:10px 18px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; font-family:inherit;}
+
+  /* ---------- TRUST STRIP ---------- */
+  .trust-strip{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:20px 24px; position:relative; z-index:1;
+  }
+  .trust-inner{
+    max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px;
+  }
+  .trust-item{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-dim);}
+  .trust-item .ic{color:var(--cyan); font-size:16px;}
+
+  /* ---------- FILTER BAR ---------- */
+  .catalog{padding:80px 24px 40px; position:relative; z-index:1;}
+  .cat-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:8px; flex-wrap:wrap; gap:16px;}
+  .cat-head h2{font-size:34px;}
+  .cat-sub{color:var(--text-dim); font-size:15px; margin-bottom:32px;}
+  .filters{display:flex; gap:10px; margin-bottom:36px; flex-wrap:wrap;}
+  .filter-btn{
+    font-family:'Inter', sans-serif; font-size:13px; font-weight:600;
+    padding:9px 18px; border-radius:100px; border:1px solid var(--line);
+    background:var(--card); color:var(--text-dim); cursor:pointer;
+  }
+  .filter-btn.active{background:var(--ember); color:#1B1638; border-color:var(--ember);}
+  .filter-btn:hover:not(.active){border-color:var(--text-dim); color:var(--text);}
+
+  /* ---------- PRODUCT GRID ---------- */
+  .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:22px;}
+  .card{
+    background:var(--card); border-radius:var(--radius); overflow:hidden;
+    border:1px solid var(--line); position:relative; transition:transform .2s ease, border-color .2s ease;
+    display:flex; flex-direction:column;
+  }
+  .card:hover{transform:translateY(-6px); border-color:var(--text-dim);}
+  .card-top{
+    position:relative; aspect-ratio:16/10;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rajdhani', sans-serif; font-weight:700; font-size:14px; color:rgba(236,233,250,0.5);
+  }
+  .rarity-common .card-top{background:linear-gradient(135deg,#242049,#2d275c); border-bottom:3px solid #6E7AA8;}
+  .rarity-rare .card-top{background:linear-gradient(135deg,#1f2f52,#1b3f66); border-bottom:3px solid var(--cyan);}
+  .rarity-epic .card-top{background:linear-gradient(135deg,#2c1f4d,#3a2168); border-bottom:3px solid var(--purple);}
+  .rarity-legendary .card-top{background:linear-gradient(135deg,#3a2712,#4a2f10); border-bottom:3px solid var(--gold);}
+  .ribbon{
+    position:absolute; top:12px; left:-8px;
+    font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:600; letter-spacing:0.05em;
+    padding:5px 12px 5px 16px; text-transform:uppercase; color:#1B1638;
+  }
+  .rarity-common .ribbon{background:#6E7AA8;}
+  .rarity-rare .ribbon{background:var(--cyan);}
+  .rarity-epic .ribbon{background:var(--purple); color:#fff;}
+  .rarity-legendary .ribbon{background:var(--gold);}
+  .card-body{padding:18px; display:flex; flex-direction:column; gap:14px; flex:1;}
+  .card-title{font-size:18px; font-weight:600; font-family:'Rajdhani',sans-serif;}
+  .card-id{color:var(--text-dim); font-family:'JetBrains Mono', monospace; font-size:11px;}
+  .mini-stats{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .mini-stat{background:var(--bg-2); border-radius:6px; padding:7px 10px; border:1px solid var(--line);}
+  .mini-stat .k{font-size:10px; color:var(--text-dim); text-transform:uppercase;}
+  .mini-stat .v{font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:600;}
+  .card-footer{display:flex; justify-content:space-between; align-items:center; margin-top:auto;}
+  .price{font-family:'Rajdhani', sans-serif; font-size:22px; font-weight:700; color:var(--gold);}
+  .buy-btn{
+    background:transparent; border:1px solid var(--ember); color:var(--ember);
+    padding:9px 16px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; font-family:inherit;
+  }
+  .buy-btn:hover{background:var(--ember); color:#1B1638;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{padding:90px 24px; position:relative; z-index:1;}
+  .how-inner{max-width:1180px; margin:0 auto;}
+  .how h2{font-size:34px; margin-bottom:12px;}
+  .how-sub{color:var(--text-dim); margin-bottom:44px; max-width:500px;}
+  .how-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  .how-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:26px;}
+  .how-icon{
+    width:44px; height:44px; border-radius:10px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    background:rgba(255,107,53,0.12); color:var(--ember);
+  }
+  .how-card h3{font-size:19px; margin-bottom:8px;}
+  .how-card p{color:var(--text-dim); font-size:14px;}
+
+  /* ---------- FAQ ---------- */
+  .faq{padding:20px 24px 100px; position:relative; z-index:1;}
+  .faq-inner{max-width:800px; margin:0 auto;}
+  .faq h2{font-size:34px; margin-bottom:32px; text-align:center;}
+  .faq-item{border-bottom:1px solid var(--line); padding:20px 0; cursor:pointer;}
+  .faq-q{display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:16px;}
+  .faq-q .plus{color:var(--ember); font-size:20px; transition:transform .2s;}
+  .faq-item.open .plus{transform:rotate(45deg);}
+  .faq-a{max-height:0; overflow:hidden; transition:max-height .25s ease;}
+  .faq-item.open .faq-a{max-height:200px; padding-top:12px;}
+  .faq-a p{color:var(--text-dim); font-size:14px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line); padding:48px 24px 28px; position:relative; z-index:1;}
+  .footer-inner{max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px;}
+  .footer-bottom{max-width:1180px; margin:32px auto 0; padding-top:20px; border-top:1px solid var(--line); font-size:12px; color:var(--text-dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,8,24,0.7); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:32px; max-width:400px; width:100%; text-align:center;
+  }
+  .modal h3{font-size:22px; margin-bottom:10px;}
+  .modal p{color:var(--text-dim); font-size:14px; margin-bottom:24px;}
+  .modal-close{
+    margin-top:16px; background:transparent; border:1px solid var(--line); color:var(--text);
+    padding:10px 20px; border-radius:8px; cursor:pointer; font-family:inherit; font-weight:600; font-size:14px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:900px){
+    .nav-links{display:none;}
+    .menu-btn{display:block;}
+    .hero-inner{grid-template-columns:1fr;}
+    .hero h1{font-size:38px;}
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .how-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr;}
+    .stat-row{gap:18px;}
+    .hero{padding-top:48px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav wrap" style="padding-left:0; padding-right:0;">
+    <div class="logo"><div class="logo-mark">B</div>Blazon</div>
+    <div class="nav-links">
+      <a href="#catalog">Catalog</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <button class="nav-cta" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Browse IDs</button>
+    <button class="menu-btn">☰</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> 4,300+ accounts delivered safely</div>
+      <h1>Own an account that's already <span>legendary.</span></h1>
+      <p>Verified Free Fire IDs with rare skins, high ranks and clean history — every listing checked before it goes live.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Browse Catalog</button>
+        <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
+      </div>
+      <div class="stat-row">
+        <div><div class="num">4.9★</div><div class="lbl">Buyer rating</div></div>
+        <div><div class="num">10min</div><div class="lbl">Avg. delivery</div></div>
+        <div><div class="num">100%</div><div class="lbl">ID verified</div></div>
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="fc-top">
+        <span class="rarity-tag rarity-legendary">Legendary</span>
+        <span class="fc-id">ID #FF-88213</span>
+      </div>
+      <div class="fc-avatar">Featured Account Preview</div>
+      <div class="fc-stats">
+        <div class="fc-stat"><div class="k">Level</div><div class="v">78</div></div>
+        <div class="fc-stat"><div class="k">Rank</div><div class="v">Heroic</div></div>
+        <div class="fc-stat"><div class="k">Skins</div><div class="v">142</div></div>
+        <div class="fc-stat"><div class="k">Diamonds spent</div><div class="v">₹1.8L+</div></div>
+      </div>
+      <div class="fc-price">
+        <div class="amt">₹12,499</div>
+        <button class="fc-btn" onclick="openModal()">Buy Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="trust-strip">
+  <div class="trust-inner">
+    <div class="trust-item"><span class="ic">✓</span> Manual ID verification</div>
+    <div class="trust-item"><span class="ic">✓</span> Secure handover process</div>
+    <div class="trust-item"><span class="ic">✓</span> 24-hour replacement guarantee</div>
+    <div class="trust-item"><span class="ic">✓</span> Real buyer reviews</div>
+  </div>
+</div>
+
+<section class="catalog wrap" id="catalog">
+  <div class="cat-head">
+    <div>
+      <h2>Browse the catalog</h2>
+      <div class="cat-sub">Filter by tier to find an account that fits your budget.</div>
+    </div>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="common">Starter</button>
+    <button class="filter-btn" data-filter="rare">Rare</button>
+    <button class="filter-btn" data-filter="epic">Epic</button>
+    <button class="filter-btn" data-filter="legendary">Legendary</button>
+  </div>
+
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<section class="how wrap" id="how">
+  <div class="how-inner">
+    <h2>How buying works</h2>
+    <div class="how-sub">Three steps, no hidden middle-men.</div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-icon">①</div>
+        <h3>Pick an account</h3>
+        <p>Browse verified listings and check stats, skins and rank before you commit.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">②</div>
+        <h3>Confirm & pay</h3>
+        <p>Reserve the ID and complete payment through a secure checkout.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">③</div>
+        <h3>Get credentials</h3>
+        <p>Login details are handed over within minutes, with support on standby.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq wrap" id="faq">
+  <div class="faq-inner">
+    <h2>Common questions</h2>
+    <div id="faqList"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="logo"><div class="logo-mark">B</div>Blazon</div>
+    <div class="nav-links" style="display:flex;">
+      <a href="#catalog">Catalog</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Blazon. Demo storefront — not affiliated with Garena or Free Fire.</span>
+    <span>Built as a design template</span>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Reserve this account</h3>
+    <p>This is a design demo — no real purchase happens here. Wire this button up to your checkout or contact flow (WhatsApp, email form, Stripe, etc.) when you're ready.</p>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+  const products = [
+    {id:"FF-77120", title:"Bronze Starter", tier:"common", level:22, rank:"Bronze II", skins:8, price:499},
+    {id:"FF-77341", title:"Silver Grinder", tier:"common", level:31, rank:"Silver I", skins:14, price:899},
+    {id:"FF-78810", title:"Gold Collector", tier:"rare", level:45, rank:"Gold III", skins:37, price:2199},
+    {id:"FF-79215", title:"Platinum Ace", tier:"rare", level:52, rank:"Platinum II", skins:52, price:3499},
+    {id:"FF-80112", title:"Diamond Elite", tier:"epic", level:63, rank:"Diamond I", skins:81, price:6299},
+    {id:"FF-81004", title:"Heroic Vault", tier:"epic", level:69, rank:"Heroic", skins:96, price:8199},
+    {id:"FF-82590", title:"Grandmaster Prime", tier:"legendary", level:74, rank:"Grandmaster", skins:118, price:10999},
+    {id:"FF-88213", title:"Legend Reborn", tier:"legendary", level:78, rank:"Heroic", skins:142, price:12499},
+    {id:"FF-90031", title:"Apex Bundle", tier:"legendary", level:81, rank:"Grandmaster", skins:160, price:15999},
+  ];
+
+  const tierLabel = {common:"Starter", rare:"Rare", epic:"Epic", legendary:"Legendary"};
+
+  function renderProducts(filter){
+    const grid = document.getElementById('productGrid');
+    grid.innerHTML = '';
+    const list = filter === 'all' ? products : products.filter(p => p.tier === filter);
+    list.forEach(p => {
+      const card = document.createElement('div');
+      card.className = `card rarity-${p.tier}`;
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="ribbon">${tierLabel[p.tier]}</span>
+          Account Preview
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title">${p.title}</div>
+            <div class="card-id">ID #${p.id}</div>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat"><div class="k">Level</div><div class="v">${p.level}</div></div>
+            <div class="mini-stat"><div class="k">Rank</div><div class="v">${p.rank}</div></div>
+            <div class="mini-stat"><div class="k">Skins</div><div class="v">${p.skins}</div></div>
+            <div class="mini-stat"><div class="k">Tier</div><div class="v">${tierLabel[p.tier]}</div></div>
+          </div>
+          <div class="card-footer">
+            <div class="price">₹${p.price.toLocaleString('en-IN')}</div>
+            <button class="buy-btn" onclick="openModal()">Buy Now</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts(btn.dataset.filter);
+    });
+  });
+
+  renderProducts('all');
+
+  function openModal(){ document.getElementById('modalOverlay').classList.add('show'); }
+  function closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); }
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if(e.target.id === 'modalOverlay') closeModal();
+  });
+
+  const faqs = [
+    {q:"Is it safe to buy a gaming ID?", a:"Every listing goes through manual verification before it's published, and you get a replacement window after handover."},
+    {q:"How fast is delivery?", a:"Most accounts are handed over within 10 minutes of confirmed payment, during support hours."},
+    {q:"Can I change the linked email or number?", a:"Yes — full account recovery instructions are included with every purchase."},
+    {q:"What if the ID gets banned after purchase?", a:"Covered by the replacement guarantee window stated on the listing."},
+  ];
+  const faqList = document.getElementById('faqList');
+  faqs.forEach((f,i) => {
+    const item = document.createElement('div');
+    item.className = 'faq-item';
+    item.innerHTML = `
+      <div class="faq-q">${f.q} <span class="plus">+</span></div>
+      <div class="faq-a"><p>${f.a}</p></div>
+    `;
+    item.addEventListener('click', () => item.classList.toggle('open'));
+    faqList.appendChild(item);
+  });
+</script>
+
+</body>
+</html>
